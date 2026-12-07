@@ -4,7 +4,7 @@ info:
   version: 1.0.0
   description: Simple live crypto price lookup. Returns the current price of a symbol from the Binance public market data feed. No API key required to call.
 servers:
-  - url: https://REPLACE-WITH-DEPLOYED-URL
+  - url: https://siboy-price-api.vercel.app
 paths:
   /:
     get:
