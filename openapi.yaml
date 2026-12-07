@@ -2,7 +2,7 @@ openapi: 3.0.3
 info:
   title: Siboy Price API
   version: 1.0.0
-  description: Simple live crypto price lookup. Returns the current price of a symbol from the Binance public market data feed. No API key required to call.
+  description: Simple live crypto price lookup, paid $0.001 USDC per call on Base (x402). Returns the current price of a symbol from the Binance public market data feed.
 servers:
   - url: https://siboy-price-api.vercel.app
 paths:
@@ -32,6 +32,14 @@ paths:
     get:
       summary: Current price of one symbol
       operationId: getPrice
+      x-payment-info:
+        scheme: exact
+        network: eip155:8453
+        amount: "1000"
+        asset: 0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913
+        payTo: 0x4EAEbE39788456d82Fb70171f21976C491208a86
+        maxTimeoutSeconds: 120
+        extra: { name: USD Coin, version: "2" }
       parameters:
         - name: symbol
           in: query
@@ -48,6 +56,12 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/Price'
+        '402':
+          description: Payment required
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaymentRequired'
         '400':
           description: Invalid symbol
         '502':
@@ -56,6 +70,14 @@ paths:
     get:
       summary: Current prices of several symbols
       operationId: getPrices
+      x-payment-info:
+        scheme: exact
+        network: eip155:8453
+        amount: "1000"
+        asset: 0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913
+        payTo: 0x4EAEbE39788456d82Fb70171f21976C491208a86
+        maxTimeoutSeconds: 120
+        extra: { name: USD Coin, version: "2" }
       parameters:
         - name: symbols
           in: query
@@ -72,6 +94,12 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/Prices'
+        '402':
+          description: Payment required
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaymentRequired'
         '400':
           description: Invalid symbol in list
         '502':
@@ -130,3 +158,46 @@ components:
         time:
           type: string
           format: date-time
+    PaymentRequired:
+      type: object
+      properties:
+        x402Version:
+          type: integer
+          example: 2
+        error:
+          type: string
+          example: Payment required
+        resource:
+          type: object
+          properties:
+            url:
+              type: string
+            description:
+              type: string
+            mimeType:
+              type: string
+              example: application/json
+            serviceName:
+              type: string
+              example: Siboy Price API
+        accepts:
+          type: array
+          items:
+            type: object
+            properties:
+              scheme:
+                type: string
+                example: exact
+              network:
+                type: string
+                example: eip155:8453
+              amount:
+                type: string
+                example: "1000"
+              asset:
+                type: string
+              payTo:
+                type: string
+              maxTimeoutSeconds:
+                type: integer
+                example: 120

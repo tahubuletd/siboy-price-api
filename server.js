@@ -9,9 +9,26 @@ const server = http.createServer(async (req, res) => {
   try {
     const url = new URL(req.url, `http://${req.headers.host || "localhost"}`);
     const host = `http://${req.headers.host || `localhost:${port}`}`;
-    const r = await route(url, host);
-    res.writeHead(r.status, { "Content-Type": "application/json" });
-    res.end(JSON.stringify(r.body));
+    const headers = {};
+    for (const [k, v] of Object.entries(req.headers || {})) headers[k.toLowerCase()] = v;
+
+    if (req.method === "OPTIONS") {
+      res.writeHead(204, {
+        "Access-Control-Allow-Origin": "*",
+        "Access-Control-Allow-Headers": "PAYMENT-SIGNATURE, Content-Type",
+        "Access-Control-Allow-Methods": "GET, OPTIONS",
+        "Access-Control-Expose-Headers": "PAYMENT-REQUIRED, PAYMENT-RESPONSE",
+      });
+      res.end();
+      return;
+    }
+
+    const r = await route(url, host, headers);
+    const outHeaders = { ...(r.headers || {}) };
+    if (r.contentType) outHeaders["Content-Type"] = r.contentType;
+    else outHeaders["Content-Type"] = "application/json";
+    res.writeHead(r.status, outHeaders);
+    res.end(r.contentType ? r.body : JSON.stringify(r.body));
   } catch (e) {
     res.writeHead(500, { "Content-Type": "application/json" });
     res.end(JSON.stringify({ error: String(e && e.message ? e.message : e) }));
