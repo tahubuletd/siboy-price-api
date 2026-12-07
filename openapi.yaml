@@ -1,0 +1,132 @@
+openapi: 3.0.3
+info:
+  title: Siboy Price API
+  version: 1.0.0
+  description: Simple live crypto price lookup. Returns the current price of a symbol from the Binance public market data feed. No API key required to call.
+servers:
+  - url: https://REPLACE-WITH-DEPLOYED-URL
+paths:
+  /:
+    get:
+      summary: API info
+      operationId: getInfo
+      responses:
+        '200':
+          description: API information
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Info'
+  /health:
+    get:
+      summary: Health check
+      operationId: getHealth
+      responses:
+        '200':
+          description: Service is up
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Health'
+  /price:
+    get:
+      summary: Current price of one symbol
+      operationId: getPrice
+      parameters:
+        - name: symbol
+          in: query
+          required: false
+          description: Trading pair symbol, e.g. BTCUSDT. Defaults to BTCUSDT.
+          schema:
+            type: string
+            default: BTCUSDT
+            example: BTCUSDT
+      responses:
+        '200':
+          description: Current price
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Price'
+        '400':
+          description: Invalid symbol
+        '502':
+          description: Upstream price feed unavailable
+  /prices:
+    get:
+      summary: Current prices of several symbols
+      operationId: getPrices
+      parameters:
+        - name: symbols
+          in: query
+          required: false
+          description: Comma-separated symbols, e.g. BTCUSDT,BNBUSDT. Defaults to BTCUSDT,BNBUSDT,ETHUSDT. Max 10.
+          schema:
+            type: string
+            default: BTCUSDT,BNBUSDT,ETHUSDT
+            example: BTCUSDT,BNBUSDT
+      responses:
+        '200':
+          description: Current prices
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Prices'
+        '400':
+          description: Invalid symbol in list
+        '502':
+          description: Upstream price feed unavailable
+components:
+  schemas:
+    Info:
+      type: object
+      properties:
+        name:
+          type: string
+          example: Siboy Price API
+        version:
+          type: string
+          example: 1.0.0
+        description:
+          type: string
+        endpoints:
+          type: array
+          items:
+            type: string
+    Health:
+      type: object
+      properties:
+        status:
+          type: string
+          example: ok
+        time:
+          type: string
+          format: date-time
+    Price:
+      type: object
+      properties:
+        symbol:
+          type: string
+          example: BTCUSDT
+        price:
+          type: string
+          example: '45926.22'
+        price_usd:
+          type: number
+          example: 45926.22
+        source:
+          type: string
+          example: binance
+        time:
+          type: string
+          format: date-time
+    Prices:
+      type: object
+      properties:
+        prices:
+          type: array
+          items:
+            $ref: '#/components/schemas/Price'
+        time:
+          type: string
+          format: date-time

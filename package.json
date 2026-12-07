@@ -1,0 +1,1 @@
+{"description":"Simple live crypto price lookup API (Binance public feed, no key). Built to be listed on vAPI Call.","engines":{"node":">=18"},"main":"server.js","name":"siboy-price-api","private":true,"scripts":{"start":"node server.js"},"version":"1.0.0"}
